@@ -1,59 +1,69 @@
 const express = require("express");
-const app = express();
-const port = 3000;
-const bodyParser = require("body-parser");
 const uuid = require("uuid");
+const app = express();
 const cors = require("cors");
-//middleware
 
-app.use(bodyParser.json());
+const PORT = 3000;
+
+app.use(express.json());
 app.use(cors());
 
+// We have to use DB
 const todos = [
   {
     id: 1,
-    desc: "writing python",
-    completed: false,
+    name: "wezzy ngulube",
+    completed: true,
   },
   {
     id: 2,
-    desc: "writing javascript",
+    name: "james ngulube",
+    completed: false,
+  },
+  {
+    id: 3,
+    name: "jabes mbewe",
     completed: true,
   },
 ];
 
 app.get("/", (req, res) => {
-  res.send("hello world");
+  res.json({ msg: "Todo List Home Page" });
 });
 
 app.get("/todos", (req, res) => {
   res.json(todos);
 });
+
 app.get("/todos/:id", (req, res) => {
   let todo = todos.filter((todo) => todo.id == req.params.id);
-  res.json(todo);
+  res.json({ msg: "1 Todo", data: todo });
 });
+
+// GET, POST, PUT, DELETE, PATCH
 app.post("/todos", (req, res) => {
-  let body = req.body;
-  todos.push({ id: uuid.v4(), ...body });
-  res.json(todos);
+  console.log(req.body);
+  todos.push({ id: uuid.v4(), ...req.body });
+  res.json({ msg: "Add Todo", data: todos });
 });
+
 app.put("/todos/:id", (req, res) => {
   let todo = todos.find((todo) => todo.id == req.params.id);
   if (todo) {
-    todo.desc = req.body.desc;
+    todo.name = req.body.name;
     todo.completed = req.body.completed;
-    res.json(todos);
+    res.json({ msg: "Edit Todo", data: todos });
   } else {
-    res.send("Todo with the given id doesn't exist");
+    res.json({ msg: "Todo not found." });
   }
 });
+
 app.delete("/todos/:id", (req, res) => {
   let index = todos.findIndex((todo) => todo.id == req.params.id);
   todos.splice(index, 1);
-  res.json(todos);
+  res.json({ msg: "Delete Todo", data: todos });
 });
 
-app.listen(port, () => {
-  console.log(`your system is running on ${port}`);
+app.listen(PORT, () => {
+  console.log(`App is running on PORT ${PORT}`);
 });
